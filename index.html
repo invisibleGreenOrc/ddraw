@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/ddraw/ddraw.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f8fc" />
+    <title>DDraw — редактор диаграмм</title>
+    <script type="module" crossorigin src="/ddraw/assets/index-CW22E2La.js"></script>
+    <link rel="stylesheet" crossorigin href="/ddraw/assets/index-D74mAAcB.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
+        >DDraw
+      </div>
+      <div class="file-control">
+        <button
+          id="file-menu-button"
+          data-testid="file-menu"
+          aria-haspopup="true"
+          aria-expanded="false"
+          title="Меню документа"
+        >
+          <i data-icon="file"></i><span id="doc-title">Лист</span
+          ><i data-icon="down"></i>
+        </button>
+        <div id="file-menu" class="menu" hidden>
+          <button data-testid="new" data-command="new">
+            <i data-icon="new"></i>Новый лист<kbd>Ctrl N</kbd>
+          </button>
+          <button data-command="example">
+            <i data-icon="workflow"></i>Открыть пример
+          </button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="button" data-testid="open" data-command="open">
+          <i data-icon="open"></i><span>Открыть</span>
+        </button>
+        <button id="save-button" class="button primary" data-testid="save" data-command="save" disabled>
+          <i data-icon="save"></i><span>Сохранить</span>
+        </button>
+        <button id="save-as-button" class="button" data-testid="save-as" data-command="save-as"
+          aria-label="Сохранить как" title="Сохранить как" disabled>
+          <i data-icon="save-as"></i><span>Сохранить как</span>
+        </button>
+      </div>
+    </header>
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Инструменты редактора">
+        <section class="tool-section">
+          <h2>Инструменты</h2>
+          <div class="tool-list">
+            <button
+              class="tool"
+              data-tool="node"
+              data-testid="tool-node"
+              title="Добавить блок. Клавиша R при выделенном блоке добавляет блок со связью."
+              aria-pressed="false"
+            >
+              <i data-icon="node"></i><span>Блок</span><kbd>R</kbd>
+            </button>
+            <button
+              class="tool"
+              data-tool="edge"
+              data-testid="tool-edge"
+              title="Соединить блоки (C). Если блок уже выбран, удерживайте Ctrl и щёлкните по второму блоку."
+              aria-pressed="false"
+            >
+              <i data-icon="edge"></i><span>Связь</span><kbd>C</kbd>
+            </button>
+          </div>
+        </section>
+        <section class="palette-section">
+          <h2>Цвет блока</h2>
+          <div id="palette" role="group" aria-label="Цвет блока"></div>
+        </section>
+        <section id="selection-panel" hidden>
+          <h2>Выбрано</h2>
+          <p id="selection-name" aria-live="polite"></p>
+          <button id="edit-selection" class="small-button" data-command="edit" aria-keyshortcuts="F2">
+            <i data-icon="type"></i>Изменить текст
+          </button>
+          <button class="small-button" data-command="delete" aria-keyshortcuts="Delete">
+            <i data-icon="trash"></i>Удалить
+          </button>
+        </section>
+        <div class="sidebar-bottom">
+          <button class="help-button" data-command="help">
+            <i data-icon="keyboard"></i><span>Быстрые клавиши</span>
+          </button>
+        </div>
+      </aside>
+      <section id="stage" aria-label="Бесконечный лист" tabindex="0">
+        <div id="canvas-host"></div>
+        <div id="selection-box" aria-hidden="true" hidden></div>
+        <div class="sheet-chip"><i data-icon="layers"></i>Лист 1</div>
+        <div id="empty" hidden>
+          <i data-icon="node"></i><strong>Добавьте первый блок</strong
+          ><span>Дважды щёлкните по листу и начните печатать.</span>
+        </div>
+        <textarea
+          id="text-editor"
+          data-testid="text-editor"
+          aria-label="Текст выбранного объекта"
+          aria-keyshortcuts="F9"
+          spellcheck="false"
+          hidden
+        ></textarea>
+        <button
+          id="voice-button"
+          data-testid="voice-button"
+          type="button"
+          tabindex="-1"
+          aria-label="Удерживайте для диктовки"
+          aria-keyshortcuts="F9"
+          title="Удерживайте для диктовки (F9)"
+          data-state="idle"
+          hidden
+        ><i data-icon="mic"></i></button>
+        <div id="voice-status" data-testid="voice-status" role="status" hidden></div>
+        <div id="hint" role="status" hidden></div>
+        <div class="zoom-panel">
+          <button
+            data-testid="zoom-out"
+            data-command="out"
+            aria-label="Уменьшить масштаб"
+            title="Уменьшить"
+          >
+            <i data-icon="minus"></i>
+          </button>
+          <button
+            id="zoom-value"
+            data-command="actual"
+            title="Вернуть масштаб 100 %"
+          >
+            100%
+          </button>
+          <button
+            data-testid="zoom-in"
+            data-command="in"
+            aria-label="Увеличить масштаб"
+            title="Увеличить"
+          >
+            <i data-icon="plus"></i>
+          </button>
+          <span class="sep"></span>
+          <button
+            data-testid="zoom-fit"
+            data-command="fit"
+            aria-label="Показать всю диаграмму"
+            title="Показать всю диаграмму (F)"
+          >
+            <i data-icon="fit"></i>
+          </button>
+        </div>
+        <div id="toast" role="alert" hidden></div>
+      </section>
+    </main>
+    <footer>
+      <span class="local"><i data-icon="monitor"></i>Локально</span>
+      <span class="counts"
+        ><i data-icon="node"></i><span id="node-count">0 блоков</span
+        ><i data-icon="edge"></i><span id="edge-count">0 связей</span></span
+      >
+      <span
+        data-testid="save-status"
+        id="save-status"
+        aria-live="polite"
+      ></span>
+    </footer>
+    <dialog id="help">
+      <div class="dialog-title">
+        <h2>Быстрые клавиши</h2>
+        <button data-command="close-help" aria-label="Закрыть">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <dl id="shortcuts"></dl>
+      <p>
+        Когда все инструменты выключены, щелчок выделяет объект. Чтобы выделить
+        несколько блоков, протяните рамку с пустого места. Перетащите любой
+        выделенный блок, чтобы переместить всю группу.
+        Двойной щелчок по пустому месту создаёт блок и открывает поле ввода.
+        Двойной щелчок по блоку или связи открывает его подпись. Перетаскивание
+        средней кнопкой мыши сдвигает лист, прокрутка колеса меняет масштаб.
+      </p>
+    </dialog>
+  </body>
+</html>
